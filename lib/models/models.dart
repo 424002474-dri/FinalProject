@@ -158,3 +158,24 @@ class Reminder {
         date: DateTime.parse(j['date'] as String),
       );
 }
+
+/// A community post where a buyer shares their thoughts about a product.
+class Post {
+  final String id;
+  final String author;
+  final String productId;
+  final String thoughts;
+  final int rating; // 1 to 5 stars
+  final int likes;
+  final int daysAgo;
+
+  const Post({
+    required this.id,
+    required this.author,
+    required this.productId,
+    required this.thoughts,
+    required this.rating,
+    required this.likes,
+    required this.daysAgo,
+  });
+}

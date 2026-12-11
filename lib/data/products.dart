@@ -33,3 +33,8 @@ Product? productById(String id) {
   }
   return null;
 }
+
+/// The 4 products shown on the Home screen (one per category).
+final List<Product> homeProducts = [
+  for (final id in ['f1', 't1', 's1', 'i1']) productById(id)!,
+];

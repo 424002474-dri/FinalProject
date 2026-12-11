@@ -9,7 +9,7 @@ class CategoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = allProducts.where((p) => p.category == category.name).toList();
+    final items = allProducts.where((p) => p.category == category.name).take(4).toList();
     return Scaffold(
       appBar: petAppBar(category.name, actions: const [CartButton()]),
       body: CustomScrollView(

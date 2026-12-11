@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../data/posts.dart';
 import '../data/products.dart';
 import '../models/models.dart';
 import '../widgets.dart';
@@ -15,26 +16,23 @@ class _ExploreScreenState extends State<ExploreScreen> {
   static const _areas = ['Metro Manila', 'Quezon City', 'Makati', 'Taguig', 'Pasig'];
   String _area = _areas.first;
   String _query = '';
-  int _tab = 0; // 0 = For You, 1 = Top Post
+  int _tab = 0; // 0 = For You (newest), 1 = Top Post (most liked)
 
-  List<Product> get _list {
-    List<Product> base;
+  List<Post> get _posts {
+    final base = [...allPosts];
     if (_tab == 0) {
-      base = [
-        ...allProducts.where((p) => p.featured),
-        ...allProducts.where((p) => !p.featured),
-      ];
+      base.sort((a, b) => a.daysAgo.compareTo(b.daysAgo));
     } else {
-      base = [...allProducts]..sort((a, b) => b.sold.compareTo(a.sold));
+      base.sort((a, b) => b.likes.compareTo(a.likes));
     }
-    if (_query.isNotEmpty) {
-      base = base
-          .where((p) => p.name.toLowerCase().contains(_query.toLowerCase()))
-          .toList();
-    } else if (_tab == 1) {
-      base = base.take(8).toList();
-    }
-    return base;
+    if (_query.isEmpty) return base;
+    final q = _query.toLowerCase();
+    return base.where((p) {
+      final name = productById(p.productId)?.name.toLowerCase() ?? '';
+      return name.contains(q) ||
+          p.thoughts.toLowerCase().contains(q) ||
+          p.author.toLowerCase().contains(q);
+    }).toList();
   }
 
   Widget _tabLabel(String text, int index) {
@@ -67,7 +65,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final list = _list;
+    final posts = _posts;
     return Column(
       children: [
         AppHeader(
@@ -97,28 +95,25 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 ],
               ),
               const SizedBox(height: 8),
-              SearchField(onChanged: (v) => setState(() => _query = v)),
+              SearchField(
+                hint: 'Search posts',
+                onChanged: (v) => setState(() => _query = v),
+              ),
               const SizedBox(height: 8),
               Row(children: [_tabLabel('For You', 0), _tabLabel('Top Post', 1)]),
             ],
           ),
         ),
         Expanded(
-          child: list.isEmpty
-              ? const EmptyState(icon: Icons.search_off, message: 'No products found')
-              : CustomScrollView(
-                  slivers: [
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                        child: Text('Delivering to $_area',
-                            style: const TextStyle(color: Colors.grey, fontSize: 12)),
-                      ),
-                    ),
-                    SliverPadding(
-                      padding: const EdgeInsets.all(16),
-                      sliver: productSliverGrid(list),
-                    ),
+          child: posts.isEmpty
+              ? const EmptyState(icon: Icons.search_off, message: 'No posts found')
+              : ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    Text('Buyers near $_area share their thoughts',
+                        style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                    const SizedBox(height: 10),
+                    for (final p in posts) PostCard(post: p),
                   ],
                 ),
         ),

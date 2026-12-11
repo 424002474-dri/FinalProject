@@ -37,4 +37,3 @@ class MessagesScreen extends StatelessWidget {
     );
   }
 }
-

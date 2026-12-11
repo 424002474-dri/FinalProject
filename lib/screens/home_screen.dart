@@ -76,7 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     SliverPadding(
                       padding: EdgeInsets.fromLTRB(16, searching ? 16 : 4, 16, 16),
-                      sliver: productSliverGrid(searching ? results : allProducts),
+                      sliver: productSliverGrid(searching ? results : homeProducts),
                     ),
                   ],
                 ),

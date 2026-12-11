@@ -9,7 +9,7 @@ class AppState extends ChangeNotifier {
 
   bool loggedIn = false;
   String contact = ''; // phone number or social account label
-  String name = 'Pet Lover';
+  final String name = 'Adrian';
 
   final Map<String, int> cart = {};
   final List<Order> orders = [];
@@ -19,7 +19,6 @@ class AppState extends ChangeNotifier {
   Future<void> load() async {
     final p = await SharedPreferences.getInstance();
     _prefs = p;
-    name = p.getString('name') ?? 'Pet Lover';
     contact = p.getString('contact') ?? '';
     final until = p.getInt('rememberUntil') ?? 0;
     loggedIn = until > DateTime.now().millisecondsSinceEpoch;
@@ -58,12 +57,6 @@ class AppState extends ChangeNotifier {
     loggedIn = false;
     cart.clear();
     _prefs?.setInt('rememberUntil', 0);
-    notifyListeners();
-  }
-
-  void updateName(String newName) {
-    name = newName.trim().isEmpty ? name : newName.trim();
-    _prefs?.setString('name', name);
     notifyListeners();
   }
 
